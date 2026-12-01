@@ -113,7 +113,38 @@ describe('document comments', () => {
       'Satz <!--c:q1-->hier<!--/c:q1-->.\n<!--co:q1 by:p at:2026-06-17T10:00:00.000Z status:open\np (2026-06-17T10:00:00.000Z): Siehe <script>alert(1)</script> <img src=x onerror=alert(2)> [böse](javascript:alert(3)) [gut](https://example.org/x)\n-->\n',
     );
     expect(html).not.toMatch(/<script|<img|onerror|javascript:/);
-    expect(html).toContain('<a href="https://example.org/x">gut</a>');
+    expect(html).toContain(
+      '<a href="https://example.org/x" rel="noopener noreferrer">gut</a>',
+    );
+  });
+
+  it('resolves links and images in a comment like in the text of the page', async () => {
+    const pages: Record<string, string> = {
+      'glossar/loop-engineering/calver.md': '/g/calver/',
+    };
+    const result = await renderMarkdown(
+      'Satz <!--c:q1-->hier<!--/c:q1-->.\n<!--co:q1 by:p at:2026-06-17T10:00:00.000Z status:open\np (2026-06-17T10:00:00.000Z): Siehe [CalVer](../../glossar/loop-engineering/calver.md#regeln), [Entwurf](../entwurf.md) und ![Bild](https://tracker.example/t.png)\n-->\n',
+      {
+        articlePath: 'blog/2026/post.md',
+        lang: 'de',
+        resolveImage: async () => ({
+          ok: false,
+          code: 'not-found',
+          reason: 'x',
+        }),
+        resolveLink: (p) => pages[p],
+      },
+    );
+    expect(result.html).toContain('<a href="/g/calver/#regeln">CalVer</a>');
+    // An unpublished file becomes text: its name must not leak.
+    expect(result.html).not.toContain('entwurf.md');
+    expect(result.html).toContain(', Entwurf und');
+    // A remote image outside the allowlist is removed, as in the text.
+    expect(result.html).not.toContain('tracker.example');
+    expect(result.warnings).toEqual([
+      'blog/2026/post.md: link to "../entwurf.md" leads to no published file and is shown as text',
+      'blog/2026/post.md: image from tracker.example is not allowed and is removed',
+    ]);
   });
 
   it('drops a marker without its end and a comment without a thread block', async () => {

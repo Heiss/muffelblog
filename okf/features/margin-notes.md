@@ -53,6 +53,11 @@ sam (2026-06-17T10:05:00.000Z): Thursday is better for QA.
   message before it, lines with a leading `+` (reactions) are ignored. The text of
   a message is Markdown (bold, links, lists ...) through the sanitizer; raw HTML in it
   is dropped. A zero width space in front of a marker is removed.
+* **[E]** The text of a message goes through the same content step as the page
+  (fix 2026-12-01): links to `.md` files of the folder lead to their pages
+  (relative to the note, as in its text), links to unpublished files become
+  text, images follow the policy, external links get `rel="noopener noreferrer"`.
+  Before, the Markdown link from Obsidian stayed as `../x.md` on the site.
 * **[E]** Every other HTML comment of a note is removed from the page, as before.
   A marker without its end, or a `co` block without markers, shows nothing.
 * **[U]** The format is taken from the README of the plugin, not checked against

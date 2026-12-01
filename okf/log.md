@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-01
+* **Fix**: Links in Document Comments: the Markdown of a comment was only sanitized, not run through the content step of the page. A link from Obsidian to another note (`../../glossar/loop-engineering/calver.md` on `/p/loop-engineering-nova-imperium/`) stayed as a path to a `.md` file and led nowhere; a link to an unpublished file showed its name; remote images skipped the allowlist; external links had no `rel`. Comments now go through the same step as the text; see [Notes in the margin](/features/margin-notes.md).
+
 ## 2026-11-28
 * **Update**: Graph on `/graph/` (owner, after the release 26.11.6): a click on a point makes it the focus, a double click opens its page, Ctrl or Cmd with a click opens it in a new tab; the focus point is drawn larger in the accent colour with a ring, its lines stronger; the focus name in the sidebar is a link; a click no longer pins a point; see [Layout](/frontend/layout.md).
 

@@ -43,7 +43,8 @@ Markdown file in your Nextcloud folder, like the rest of the note.
 
 Replies, editing, deleting and resolving work from the comment card in Obsidian.
 Markdown in a comment (bold, links, lists) is shown on the site; HTML in it is
-dropped.
+dropped. Links to other notes work as in the text of the note: they lead to the
+page of the note, or become plain text when that note is not published.
 
 The plugin stores a comment in the note as HTML comments around the passage and
 below the paragraph; other tools that read the file can see them too. The blog

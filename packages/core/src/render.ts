@@ -502,26 +502,35 @@ function rehypeFootnoteIds() {
   };
 }
 
-/** The Markdown of a comment as sanitized nodes; raw HTML in it is dropped. */
-async function commentNodes(markdown: string): Promise<ElementContent[]> {
+/**
+ * The Markdown of a comment as sanitized nodes; raw HTML in it is dropped. The
+ * same content step as the page: links to files of the folder lead to their
+ * pages, images follow the policy, external links get no referrer.
+ */
+async function commentNodes(
+  markdown: string,
+  options: RenderOptions,
+  warnings: string[],
+): Promise<ElementContent[]> {
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRehype)
-    .use(rehypeSanitize, schema);
+    .use(rehypeSanitize, schema)
+    .use(rehypeContent, options, warnings);
   const tree = (await processor.run(processor.parse(markdown))) as Root;
   return tree.children.filter(
     (c): c is ElementContent => c.type === 'element' || c.type === 'text',
   );
 }
 
-function rehypeMarginNotes(lang: Language | undefined) {
-  const ui = UI[lang ?? DEFAULT_LANG];
+function rehypeMarginNotes(options: RenderOptions, warnings: string[]) {
+  const ui = UI[options.lang ?? DEFAULT_LANG];
   return async (tree: Root): Promise<void> => {
     await addMarginNotes(tree, {
       locale: ui.locale,
       labels: { comment: ui.noteComment, footnote: ui.noteFootnote },
-      render: commentNodes,
+      render: (markdown) => commentNodes(markdown, options, warnings),
     });
   };
 }
@@ -556,7 +565,7 @@ export async function renderMarkdown(
     // After the content step, so links written by hand are resolved and count.
     .use(rehypeGlossary, options.glossary)
     // Last: the notes are built from the finished text and must not be linked or sanitized again.
-    .use(rehypeMarginNotes, options.lang)
+    .use(rehypeMarginNotes, options, warnings)
     .use(rehypeStringify)
     .process(markdown);
   return { html: String(file), warnings };
